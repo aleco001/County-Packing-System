@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>County Parking - Customer Portal</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2E8B57;
+            text-align: center;
+        }
+        .parking-info {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .payment-options {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .mpesa { background: #00A65A; color: white; }
+        .ussd { background: #FFC107; color: black; }
+        .card { background: #357AE8; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎪 County Parking System - Kenya</h1>
+        <h2>Karibu Customer Portal</h2>
+        
+        <div class="parking-info">
+            <h3>Your Parking Session</h3>
+            <p><strong>Number Plate:</strong> <span id="plate">KBC 123A</span></p>
+            <p><strong>Entry Time:</strong> <span id="entryTime">10:30 AM</span></p>
+            <p><strong>Duration:</strong> <span id="duration">2 hours 15 minutes</span></p>
+            <p><strong>Amount Due:</strong> <span id="amount">KES 150</span></p>
+        </div>
+        
+        <div class="payment-options">
+            <button class="btn mpesa" onclick="payWithMpesa()">
+                Pay with M-Pesa
+            </button>
+            <button class="btn ussd" onclick="payWithUSSD()">
+                Pay via USSD (*544#)
+            </button>
+            <button class="btn card" onclick="payWithCard()">
+                Pay with Card
+            </button>
+        </div>
+        
+        <div id="paymentStatus"></div>
+    </div>
+    
+    <script>
+        function payWithMpesa() {
+            const phone = prompt("Enter your M-Pesa phone number (+2547XXXXXXXX):");
+            if (phone) {
+                document.getElementById('paymentStatus').innerHTML = 
+                    `<p style="color: green;">✅ Payment initiated to ${phone}. Check your phone for confirmation.</p>`;
+            }
+        }
+        
+        function payWithUSSD() {
+            alert("Dial *544# on your phone and follow the prompts to complete payment.");
+            document.getElementById('paymentStatus').innerHTML = 
+                `<p style="color: blue;">📱 USSD payment initiated. Complete transaction on your phone.</p>`;
+        }
+        
+        function payWithCard() {
+            alert("Card payment option coming soon!");
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+### Test server is running
+GET http://localhost:5000/
+
+### Test parking scan (simulated)
+POST http://localhost:5000/api/parking/scan
+Content-Type: application/json
+
+{
+    "numberPlate": "KBC 123A"
+}
+
+### Test payment calculation
+POST http://localhost:5000/api/payment/calculate
+Content-Type: application/json
+
+{
+    "hours": 3,
+    "vehicleType": "saloon"
+}
+
+### Test user registration
+POST http://localhost:5000/api/auth/register
+Content-Type: application/json
+
+{
+    "name": "John Kamau",
+    "phone": "+254712345678",
+    "password": "password123",
+    "role": "customer"
+}

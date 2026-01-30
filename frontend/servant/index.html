@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Servant Portal - Scan Number Plate</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .scanner { margin: 20px 0; }
+        input { padding: 10px; width: 300px; }
+        button { padding: 10px 20px; background: #4CAF50; color: white; border: none; }
+        .result { margin-top: 20px; padding: 15px; border-radius: 5px; }
+        .paid { background: #d4edda; }
+        .unpaid { background: #f8d7da; }
+    </style>
+</head>
+<body>
+    <h1>Servant Parking Portal</h1>
+    <div class="scanner">
+        <input type="text" id="numberPlate" placeholder="Enter Number Plate (e.g., KBC 123A)">
+        <button onclick="scanVehicle()">Scan Vehicle</button>
+    </div>
+    <div id="scanResult"></div>
+    
+    <script>
+        function scanVehicle() {
+            const plate = document.getElementById('numberPlate').value;
+            
+            // Simulate API call
+            setTimeout(() => {
+                const isPaid = Math.random() > 0.5;
+                const resultDiv = document.getElementById('scanResult');
+                
+                if (isPaid) {
+                    resultDiv.innerHTML = `
+                        <div class="result paid">
+                            <h3>✅ Vehicle: ${plate}</h3>
+                            <p>Status: PAID</p>
+                            <p>Amount: KES 200</p>
+                            <p>Paid via: M-Pesa</p>
+                            <p>Time: ${new Date().toLocaleTimeString()}</p>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="result unpaid">
+                            <h3>⚠️ Vehicle: ${plate}</h3>
+                            <p>Status: UNPAID</p>
+                            <p>Amount Due: KES 250</p>
+                            <p>Entry Time: 2 hours ago</p>
+                            <button onclick="issueTicket()">Issue Parking Ticket</button>
+                        </div>
+                    `;
+                }
+            }, 1000);
+        }
+        
+        function issueTicket() {
+            alert("Parking ticket issued! Fine: KES 1,000");
+        }
+    </script>
+</body>
+</html>

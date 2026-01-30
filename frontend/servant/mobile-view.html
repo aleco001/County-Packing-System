@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Parking Attendant App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        /* Mobile-friendly styles */
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: #2E8B57; /* Green - Kenya color */
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 10px 10px 0 0;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        
+        .header .county {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .scan-box {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #666;
+            font-weight: bold;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 18px;
+            text-transform: uppercase;
+        }
+        
+        .btn {
+            background: #FFC107; /* Yellow - Matatu color */
+            color: black;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px 0;
+        }
+        
+        .btn-scan {
+            background: #4CAF50; /* Green */
+            color: white;
+        }
+        
+        .btn-ticket {
+            background: #f44336; /* Red */
+            color: white;
+        }
+        
+        .result {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .status-paid {
+            border-left: 5px solid #4CAF50;
+        }
+        
+        .status-unpaid {
+            border-left: 5px solid #f44336;
+        }
+        
+        .vehicle-info {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .info-row:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>County Parking System</h1>
+        <div class="county">Nairobi City County</div>
+    </div>
+    
+    <div class="scan-box">
+        <h2>📱 Scan Number Plate</h2>
+        <div class="input-group">
+            <label for="numberPlate">Enter Number Plate:</label>
+            <input type="text" id="numberPlate" 
+                   placeholder="e.g., KBC 123A, KDA 456B"
+                   oninput="formatPlate(this)">
+        </div>
+        
+        <button class="btn btn-scan" onclick="scanVehicle()">
+            🔍 SCAN VEHICLE
+        </button>
+        
+        <button class="btn" onclick="startNewParking()">
+            🚗 START NEW PARKING
+        </button>
+    </div>
+    
+    <div id="scanResult" class="result">
+        <h2>Scan Result</h2>
+        <div class="vehicle-info">
+            <div class="info-row">
+                <span>Number Plate:</span>
+                <span id="resultPlate" class="plate">-</span>
+            </div>
+            <div class="info-row">
+                <span>Owner:</span>
+                <span id="resultOwner">-</span>
+            </div>
+            <div class="info-row">
+                <span>Phone:</span>
+                <span id="resultPhone">-</span>
+            </div>
+            <div class="info-row">
+                <span>Entry Time:</span>
+                <span id="resultTime">-</span>
+            </div>
+            <div class="info-row">
+                <span>Duration:</span>
+                <span id="resultDuration">-</span>
+            </div>
+            <div class="info-row">
+                <span>Amount Due:</span>
+                <span id="resultAmount" class="amount">-</span>
+            </div>
+        </div>
+        
+        <div id="paymentStatus">
+            <!-- This will show payment status -->
+        </div>
+        
+        <button id="btnTicket" class="btn btn-ticket" style="display: none;">
+            🚨 ISSUE PARKING TICKET
+        </button>
+        
+        <button id="btnCall" class="btn" style="display: none;">
+            📞 CALL OWNER
+        </button>
+    </div>
+    
+    <script>
+        // Format number plate as user types
+        function formatPlate(input) {
+            let value = input.value.toUpperCase();
+            value = value.replace(/[^A-Z0-9\s]/g, '');
+            
+            // Auto-format: KBC 123A
+            if (value.length > 3 && !value.includes(' ')) {
+                value = value.substring(0, 3) + ' ' + value.substring(3);
+            }
+            
+            input.value = value;
+        }
+        
+        // Scan vehicle function
+        function scanVehicle() {
+            const plate = document.getElementById('numberPlate').value;
+            
+            if (!plate) {
+                alert('Please enter a number plate');
+                return;
+            }
+            
+            // Show loading
+            const resultDiv = document.getElementById('scanResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<h2>Scanning...</h2><p>Please wait...</p>';
+            
+            // Simulate API call (2 seconds delay)
+            setTimeout(() => {
+                // Mock data - In real system, this comes from backend
+                const mockData = {
+                    plate: plate,
+                    owner: "John Kamau",
+                    phone: "+254712345678",
+                    entryTime: "10:30 AM",
+                    duration: "2 hours 15 mins",
+                    amountDue: 150,
+                    paymentStatus: Math.random() > 0.5 ? "PAID" : "UNPAID"
+                };
+                
+                displayResult(mockData);
+            }, 2000);
+        }
+        
+        function displayResult(data) {
+            document.getElementById('resultPlate').textContent = data.plate;
+            document.getElementById('resultOwner').textContent = data.owner;
+            document.getElementById('resultPhone').textContent = data.phone;
+            document.getElementById('resultTime').textContent = data.entryTime;
+            document.getElementById('resultDuration').textContent = data.duration;
+            document.getElementById('resultAmount').textContent = `KES ${data.amountDue}`;
+            
+            const paymentDiv = document.getElementById('paymentStatus');
+            const ticketBtn = document.getElementById('btnTicket');
+            const callBtn = document.getElementById('btnCall');
+            
+            if (data.paymentStatus === "PAID") {
+                paymentDiv.innerHTML = `
+                    <div style="background: #d4edda; padding: 15px; border-radius: 5px;">
+                        <h3 style="color: #155724; margin: 0;">
+                            ✅ PAYMENT CONFIRMED
+                        </h3>
+                        <p>Receipt: MP${Date.now().toString().slice(-8)}</p>
+                        <p>Paid via M-Pesa</p>
+                    </div>
+                `;
+                ticketBtn.style.display = 'none';
+                callBtn.style.display = 'none';
+            } else {
+                paymentDiv.innerHTML = `
+                    <div style="background: #f8d7da; padding: 15px; border-radius: 5px;">
+                        <h3 style="color: #721c24; margin: 0;">
+                            ⚠️ PAYMENT PENDING
+                        </h3>
+                        <p>Amount due: KES ${data.amountDue}</p>
+                        <p>Payment method not selected</p>
+                    </div>
+                `;
+                ticketBtn.style.display = 'block';
+                callBtn.style.display = 'block';
+                
+                // Add click handlers
+                ticketBtn.onclick = function() {
+                    if (confirm(`Issue parking ticket to ${data.plate}? Fine: KES 1,000`)) {
+                        alert(`Ticket issued! Fine: KES 1,000\nVehicle: ${data.plate}`);
+                    }
+                };
+                
+                callBtn.onclick = function() {
+                    window.location.href = `tel:${data.phone}`;
+                };
+            }
+        }
+        
+        function startNewParking() {
+            alert("New parking session feature coming soon!");
+        }
+    </script>
+</body>
+</html>
